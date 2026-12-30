@@ -1,0 +1,5 @@
+{
+  "avoid": ["Meta Muse", "Muse AI", "MuseWork", "Muse Spark", "Meta Platforms", "Muse"],
+  "domains": ["ai.meta.com/muse", "muse.ai", "museai.im"],
+  "colors": ["#0064E0", "#0866FF", "#0082FB"]
+}

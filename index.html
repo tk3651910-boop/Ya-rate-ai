@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0A0E14">
+<title>Ya Rate AI — Dark Mobile App</title>
+<style>
+:root {
+  --bg: #0A0E14;
+  --surface: #121821;
+  --surface-elevated: #1A222E;
+  --surface-subtle: #161E29;
+  --border: #263142;
+  --border-input: #687992;
+  --text: #F2F6FA;
+  --text-muted: #9AA8BA;
+  --accent: #22D3EE;
+  --accent-strong: #67E8F9;
+  --on-accent: #07131A;
+  --accent-bg: #0C2933;
+  --amber: #FBBF24;
+  --amber-bg: #2B210B;
+  --on-amber: #171104;
+  --danger: #F87171;
+  --danger-bg: #2E1215;
+  --success: #4ADE80;
+  --success-bg: #0E291B;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --touch-min: 48px;
+  --tab-bar-height: 64px;
+  --thumb-pad: 16px;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  --font-sans: 'Inter', 'Hind Siliguri', 'Noto Sans Bengali', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --shadow-card: 0 2px 10px rgba(0,0,0,0.35);
+  --shadow-sheet: 0 -12px 40px rgba(0,0,0,0.65);
+  --glow-cyan: 0 0 0 2px rgba(34,211,238,0.28);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0; height: 100%;
+  background: #05070B;
+  color: var(--text);
+  font-family: var(--font-sans);
+  line-height: 1.45;
+}
+
+.app-shell {
+  max-width: 440px;
+  height: 100dvh;
+  margin: 0 auto;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+}
+
+/* Buttons — strict 48px touch floor for primary thumb-zone actions */
+button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: none;
+  box-shadow: var(--glow-cyan);
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: var(--touch-min);
+  padding: 0 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+}
+.btn:active:not(:disabled) { transform: scale(0.98); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-primary { background: var(--accent); color: var(--on-accent); }
+.btn-primary:hover:not(:disabled) { background: var(--accent-strong); }
+.btn-amber { background: var(--amber); color: var(--on-amber); }
+.btn-secondary { background: var(--surface-elevated); color: var(--text); border-color: var(--border); }
+.btn-danger { background: var(--danger-bg); color: var(--danger); border-color: #5E2228; }
+.btn-sm { min-height: 36px; padding: 0 12px; font-size: 12.5px; border-radius: var(--radius-sm); }
+.btn-block { width: 100%; }
+
+/* S01 Splash / Auth Overlay */
+.auth-screen {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 10%, var(--accent-bg) 0%, var(--bg) 56%);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(var(--safe-top) + 28px) 22px calc(var(--safe-bottom) + 22px);
+  z-index: 80;
+}
+.auth-screen.hidden { display: none; }
+.shield-mark {
+  width: 56px; height: 56px;
+  border-radius: 18px;
+  background: var(--accent-bg);
+  border: 1.5px solid var(--accent);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  margin-bottom: 18px;
+}
+.auth-title { margin: 0 0 8px; font-size: 30px; line-height: 36px; font-weight: 700; letter-spacing: -0.02em; }
+.auth-sub { margin: 0 0 22px; font-size: 15px; color: var(--text-muted); }
+.auth-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  box-shadow: var(--shadow-card);
+}
+.input-field {
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: 0 14px;
+  background: var(--surface-elevated);
+  border: 1.5px solid var(--border-input);
+  border-radius: var(--radius-md);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 15px;
+}
+.input-field:focus { border-color: var(--accent); }
+.input-mono { font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.04em; }
+
+/* Header */
+.app-header {
+  padding: calc(var(--safe-top) + 10px) var(--thumb-pad) 10px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  z-index: 20;
+}
+.brand-row { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.brand-dot {
+  width: 28px; height: 28px; border-radius: 9px;
+  background: var(--accent-bg);
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  display: grid; place-items: center; flex-shrink: 0;
+}
+.brand-name { font-size: 15.5px; font-weight: 700; white-space: nowrap; }
+.header-right { display: flex; align-items: center; gap: 6px; }
+.pill-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 6px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--surface-elevated);
+  color: var(--accent);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pill-btn.amber { background: var(--amber-bg); color: var(--amber); border-color: #6B5014; }
+.lang-switch {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-subtle);
+  padding: 2px;
+}
+.lang-opt {
+  border: 0; background: transparent; color: var(--text-muted);
+  font-size: 11px; font-weight: 700; padding: 4px 8px;
+  border-radius: var(--radius-pill); cursor: pointer;
+}
+.lang-opt.active { background: var(--accent); color: var(--on-accent); }
+
+/* Status Banners */
+.banner {
+  padding: 8px var(--thumb-pad);
+  font-size: 12px;
+  font-weight: 600;
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid transparent;
+}
+.banner.show { display: flex; }
+.banner-amber { background: var(--amber-bg); color: var(--amber); border-color: #5C430E; }
+.banner-danger { background: var(--danger-bg); color: var(--danger); border-color: #5E2228; }
+
+/* Main Viewport */
+.main-area {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px var(--thumb-pad) 20px;
+  display: flex;
+  flex-direction: column;
+}
+.panel { display: none; flex-direction: column; gap: 12px; }
+.panel.active { display: flex; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px;
+  box-shadow: var(--shadow-card);
+}
+.card-title { margin: 0 0 3px; font-size: 16px; font-weight: 700; }
+.card-sub { margin: 0; font-size: 12.5px; color: var(--text-muted); }
+
+/* Badges */
+.badge {
+  display: inline-flex; align-items: center;
+  padding: 2px 8px; border-radius: var(--radius-pill);
+  font-size: 11px; font-weight: 700; letter-spacing: 0.02em;
+}
+.badge-cyan { background: var(--accent-bg); color: var(--accent); }
+.badge-amber { background: var(--amber-bg); color: var(--amber); }
+.badge-green { background: var(--success-bg); color: var(--success); }
+.badge-red { background: var(--danger-bg); color: var(--danger); }
+
+/* Chips */
+.chip-row {
+  display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none;
+}
+.chip-row::-webkit-scrollbar { display: none; }
+.chip {
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.chip:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Chat Bubbles + Streaming Cursor */
+.chat-feed { display: flex; flex-direction: column; gap: 10px; }
+.msg {
+  max-width: 88%;
+  padding: 11px 14px;
+  border-radius: 16px;
+  font-size: 14px;
+  line-height: 1.48;
+  word-wrap: break-word;
+}
+.msg-user {
+  align-self: flex-end;
+  background: var(--accent);
+  color: var(--on-accent);
+  border-bottom-right-radius: 4px;
+  font-weight: 500;
+}
+.msg-agent {
+  align-self: flex-start;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-bottom-left-radius: 4px;
+}
+.msg-queued {
+  border: 1.5px dashed var(--border-input);
+  background: var(--surface-subtle);
+}
+.stream-cursor {
+  display: inline-block;
+  width: 2px; height: 14px;
+  background: var(--accent);
+  margin-left: 3px;
+  vertical-align: middle;
+  animation: blink 0.7s infinite;
+}
+@keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+.msg-meta {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  margin-top: 6px;
+  display: flex; align-items: center; gap: 6px;
+}
+.msg-user .msg-meta { color: var(--on-accent); opacity: 0.78; justify-content: flex-end; }
+.inline-approval {
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: var(--radius-md);
+  background: var(--amber-bg);
+  border: 1px solid #6B5014;
+}
+
+/* Composer */
+.composer {
+  padding: 9px var(--thumb-pad);
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex; align-items: center; gap: 8px;
+}
+.composer-input {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--border-input);
+  background: var(--bg);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14.5px;
+}
+.composer-input:focus { border-color: var(--accent); }
+.send-btn {
+  width: 48px; height: 48px;
+  border-radius: 50%; border: 0;
+  background: var(--accent); color: var(--on-accent);
+  display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
+}
+.send-btn.stop { background: var(--danger); color: #1A0507; }
+
+/* Segmented Tabs (Task Queue) */
+.segmented {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 3px; padding: 3px;
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+}
+.seg-btn {
+  min-height: 36px; border: 0; border-radius: var(--radius-sm);
+  background: transparent; color: var(--text-muted);
+  font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.seg-btn.active { background: var(--surface-elevated); color: var(--accent); }
+.progress-track { height: 6px; background: var(--surface-subtle); border-radius: var(--radius-pill); overflow: hidden; margin: 9px 0; }
+.progress-fill { height: 100%; background: var(--accent); border-radius: var(--radius-pill); }
+
+/* Dual Ledger Wallet */
+.ledger-promo {
+  background: linear-gradient(135deg, #0C2933 0%, #121821 100%);
+  border: 1.5px solid var(--accent);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+}
+.ledger-compute {
+  background: var(--surface);
+  border: 1.5px solid var(--amber);
+  border-radius: var(--radius-lg);
+  padding: 14px 16px;
+}
+.ledger-val { font-family: var(--font-mono); font-size: 26px; font-weight: 700; margin: 4px 0; word-break: break-all; }
+.hint-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.hint-chip {
+  font-family: var(--font-mono); font-size: 11px;
+  padding: 4px 8px; border-radius: 6px;
+  background: var(--surface-elevated);
+  border: 1px dashed var(--border-input);
+  color: var(--text); cursor: pointer;
+}
+.ledger-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 13px;
+}
+.ledger-row:last-child { border-bottom: 0; }
+
+/* Toggles */
+.setting-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+}
+.setting-row:last-child { border-bottom: 0; }
+.switch { position: relative; width: 46px; height: 26px; flex-shrink: 0; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.slider {
+  position: absolute; inset: 0; background: #334155; border-radius: 999px; cursor: pointer; transition: 0.2s;
+}
+.slider:before {
+  content: ""; position: absolute; width: 20px; height: 20px; left: 3px; top: 3px;
+  background: var(--text); border-radius: 50%; transition: 0.2s;
+}
+.switch input:checked + .slider { background: var(--accent); }
+.switch input:checked + .slider:before { transform: translateX(20px); background: var(--on-accent); }
+
+/* Bottom Tab Bar */
+.bottom-nav {
+  min-height: calc(var(--tab-bar-height) + var(--safe-bottom));
+  padding-bottom: var(--safe-bottom);
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: grid; grid-template-columns: repeat(5, 1fr);
+  z-index: 20;
+}
+.nav-btn {
+  border: 0; background: transparent; color: var(--text-muted);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 3px; font-size: 11px; font-weight: 600; cursor: pointer; position: relative;
+}
+.nav-btn.active { color: var(--accent); }
+.nav-btn.active::before {
+  content: ""; position: absolute; top: 0; width: 28px; height: 3px;
+  border-radius: 0 0 4px 4px; background: var(--accent);
+}
+.nav-dot {
+  position: absolute; top: 8px; right: 20%;
+  min-width: 16px; height: 16px; padding: 0 4px;
+  border-radius: 999px; background: var(--amber); color: var(--on-amber);
+  font-size: 10px; font-weight: 800; display: none; align-items: center; justify-content: center;
+}
+.nav-dot.show { display: inline-flex; }
+
+/* Bottom Sheet */
+.sheet-bg {
+  position: absolute; inset: 0;
+  background: rgba(0,0,0,0.68);
+  display: none; align-items: flex-end; z-index: 60;
+}
+.sheet-bg.open { display: flex; }
+.sheet {
+  width: 100%; max-height: 86%; overflow-y: auto;
+  background: var(--surface-elevated);
+  border-top: 1px solid var(--border);
+  border-radius: 24px 24px 0 0;
+  padding: 12px 18px calc(var(--safe-bottom) + 18px);
+  box-shadow: var(--shadow-sheet);
+}
+.handle { width: 40px; height: 4px; border-radius: 999px; background: var(--border-input); margin: 0 auto 14px; }
+.payload-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  white-space: pre-wrap;
+  margin: 10px 0;
+}
+.model-opt {
+  padding: 12px; border-radius: var(--radius-md);
+  border: 1.5px solid var(--border); background: var(--surface);
+  margin-bottom: 8px; cursor: pointer;
+}
+.model-opt.active { border-color: var(--accent); background: var(--accent-bg); }
+
+.empty-state {
+  text-align: center; padding: 28px 16px; color: var(--text-muted);
+  background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius-lg);
+}
+.toast {
+  position: absolute; bottom: calc(var(--tab-bar-height) + var(--safe-bottom) + 14px); left: 50%;
+  transform: translateX(-50%);
+  background: var(--surface-elevated); color: var(--text);
+  border: 1px solid var(--accent);
+  padding: 9px 14px; border-radius: var(--radius-pill);
+  font-size: 12.5px; font-weight: 600; z-index: 90;
+  opacity: 0; pointer-events: none; transition: opacity 0.2s ease; max-width: 90%; text-align: center;
+}
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- S01: Splash / Auth Screen -->
+  <section class="auth-screen" id="authScreen" aria-label="Splash and Sign In">
+    <div style="display:flex;justify-content:flex-end;">
+      <div class="lang-switch">
+        <button class="lang-opt active" id="authEn" onclick="setLang('en')">EN</button>
+        <button class="lang-opt" id="authBn" onclick="setLang('bn')">বাং</button>
+      </div>
+    </div>
+    <div>
+      <div class="shield-mark" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <path d="m9 12 2 2 4-4"/>
+        </svg>
+      </div>
+      <h1 class="auth-title">Ya Rate AI</h1>
+      <p class="auth-sub" data-i18n="authSub">Free-first proactive agent with gpt-6.3-astra routing, bilingual UI, and one-time approval sheets.</p>
+      <div class="auth-card">
+        <input class="input-field" id="authEmail" type="email" placeholder="you@example.com" value="tariq@yarate.app" aria-label="Email address">
+        <button class="btn btn-primary btn-block" onclick="completeAuth('email')" data-i18n="continueEmail">Continue with Email</button>
+        <button class="btn btn-secondary btn-block" onclick="completeAuth('oauth')" data-i18n="continueOauth">Continue with Google / Apple</button>
+        <div id="authError" style="display:none;color:var(--danger);font-size:12px;font-weight:600;"></div>
+      </div>
+    </div>
+    <div style="font-size:11.5px;color:var(--text-muted);text-align:center;" data-i18n="authFoot">
+      Zero silent "Allow Always" • Opted out of model training by default
+    </div>
+  </section>
+
+  <!-- App Header -->
+  <header class="app-header">
+    <div class="brand-row">
+      <div class="brand-dot" aria-hidden="true">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+      </div>
+      <div class="brand-name">Ya Rate AI</div>
+    </div>
+    <div class="header-right">
+      <button class="pill-btn" id="modelPill" onclick="openRouterSheet()">
+        <span id="modelPillText">gpt-6.3-astra</span>
+      </button>
+      <div class="lang-switch">
+        <button class="lang-opt active" id="hdrEn" onclick="setLang('en')">EN</button>
+        <button class="lang-opt" id="hdrBn" onclick="setLang('bn')">বাং</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Offline / Fallback Banners -->
+  <div class="banner banner-amber" id="offlineBanner" role="status">
+    <span data-i18n="offlineMsg">Offline: chat drafts queued • Approvals & Redeem paused</span>
+  </div>
+  <div class="banner banner-amber" id="fallbackBanner" role="status">
+    <span id="fallbackText"></span>
+    <button class="btn btn-sm btn-secondary" onclick="openRouterSheet()" data-i18n="routerBtn">Router</button>
+  </div>
+  <div class="banner banner-danger" id="globalErrorBanner" role="alert">
+    <span id="globalErrorText"></span>
+    <button class="btn btn-sm btn-secondary" onclick="hideError()">✕</button>
+  </div>
+
+  <!-- Main Scroll Area -->
+  <main class="main-area" id="mainArea">
+
+    <!-- S03: AGENT CHAT -->
+    <section class="panel active" id="panel-chat" aria-label="Agent Chat">
+      <div class="chip-row">
+        <button class="chip" onclick="draftExternalAction('email')" data-i18n="chipEmail">✉ Draft Email</button>
+        <button class="chip" onclick="draftExternalAction('calendar')" data-i18n="chipCal">📅 Calendar</button>
+        <button class="chip" onclick="draftExternalAction('shopping')" data-i18n="chipShop">🛒 Shopping</button>
+        <button class="chip" onclick="draftExternalAction('file')" data-i18n="chipFile">📄 File Edit</button>
+      </div>
+      <div class="chat-feed" id="chatFeed" aria-live="polite"></div>
+    </section>
+
+    <!-- S04: TASK QUEUE -->
+    <section class="panel" id="panel-tasks" aria-label="Task Queue">
+      <div>
+        <h2 style="margin:0 0 2px;font-size:18px;" data-i18n="tasksTitle">Task Queue</h2>
+        <p class="card-sub" data-i18n="tasksSub">Every external action pauses until you approve once.</p>
+      </div>
+      <div class="segmented" role="tablist">
+        <button class="seg-btn active" id="tf-pending" onclick="setTaskFilter('pending')" data-i18n="fPending">Pending</button>
+        <button class="seg-btn" id="tf-active" onclick="setTaskFilter('active')" data-i18n="fActive">Active</button>
+        <button class="seg-btn" id="tf-done" onclick="setTaskFilter('done')" data-i18n="fDone">Done</button>
+        <button class="seg-btn" id="tf-failed" onclick="setTaskFilter('failed')" data-i18n="fFailed">Failed</button>
+      </div>
+      <div id="tasksContainer" style="display:flex;flex-direction:column;gap:10px;"></div>
+    </section>
+
+    <!-- S06: REDEEM WALLET -->
+    <section class="panel" id="panel-wallet" aria-label="Dual-Ledger Wallet">
+      <div>
+        <h2 style="margin:0 0 2px;font-size:18px;" data-i18n="walletTitle">Dual-Ledger Wallet</h2>
+        <p class="card-sub" data-i18n="walletSub">Billion-scale display credits & real compute credits never mix.</p>
+      </div>
+      <div class="ledger-promo">
+        <div style="font-size:11px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:0.05em;" data-i18n="promoLabel">Promo / Display Ledger (BigInt Safe)</div>
+        <div class="ledger-val" id="promoVal">12,500,000,000</div>
+        <div style="font-size:12px;color:var(--text-muted);" data-i18n="promoNote">Non-cash campaign & milestone credits</div>
+      </div>
+      <div class="ledger-compute">
+        <div style="font-size:11px;font-weight:700;color:var(--amber);text-transform:uppercase;letter-spacing:0.05em;" data-i18n="computeLabel">Real Compute Credits</div>
+        <div class="ledger-val" id="computeVal">420</div>
+        <div style="font-size:12px;color:var(--text-muted);" data-i18n="computeNote">Metered gpt-6.3-astra calls • ya-lite-free costs 0</div>
+      </div>
+      <div class="card">
+        <h3 class="card-title" data-i18n="redeemTitle">Redeem Code</h3>
+        <p class="card-sub" data-i18n="redeemSub">Atomic validation • 5 attempts/60s rate limit • Anti-abuse lock</p>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <input class="input-field input-mono" id="redeemInput" placeholder="BANGLA1B" maxlength="24" aria-label="Redeem code" aria-describedby="redeemMsg">
+          <button class="btn btn-primary" id="redeemBtn" onclick="submitRedeem()" data-i18n="redeemBtn">Redeem</button>
+        </div>
+        <div id="redeemMsg" style="display:none;margin-top:8px;font-size:12.5px;font-weight:600;padding:8px 10px;border-radius:var(--radius-sm);"></div>
+        <div class="hint-chips">
+          <button class="hint-chip" onclick="useCode('BANGLA1B')">BANGLA1B (+1B)</button>
+          <button class="hint-chip" onclick="useCode('YARATE5B')">YARATE5B (+5B)</button>
+          <button class="hint-chip" onclick="useCode('ASTRA50')">ASTRA50 (+50 Compute)</button>
+          <button class="hint-chip" onclick="useCode('EXPIRED25')">EXPIRED25</button>
+          <button class="hint-chip" onclick="useCode('BOTSPAM')">BOTSPAM</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3 class="card-title" style="margin-bottom:6px;" data-i18n="historyTitle">Ledger History</h3>
+        <div id="ledgerList"></div>
+      </div>
+    </section>
+
+    <!-- S07: CONNECTORS -->
+    <section class="panel" id="panel-connectors" aria-label="Connectors">
+      <div>
+        <h2 style="margin:0 0 2px;font-size:18px;" data-i18n="connTitle">Connectors</h2>
+        <p class="card-sub" data-i18n="connSub">Least-privilege scopes only. Zero silent "Allow Always".</p>
+      </div>
+      <div id="connectorsList" style="display:flex;flex-direction:column;gap:10px;"></div>
+    </section>
+
+    <!-- S08: SETTINGS -->
+    <section class="panel" id="panel-settings" aria-label="Settings">
+      <div class="card">
+        <div style="font-weight:700;font-size:16px;" id="profileEmail">tariq@yarate.app</div>
+        <div class="card-sub">React Native/Expo + Web/PWA • Dark Token System</div>
+      </div>
+      <div class="card">
+        <h3 class="card-title" data-i18n="routerTitle">Model Router & Simulators</h3>
+        <div class="setting-row">
+          <div>
+            <div style="font-weight:600;font-size:13.5px;" data-i18n="activeModelLbl">Active Model</div>
+            <div class="card-sub" id="settingsModelDesc">gpt-6.3-astra</div>
+          </div>
+          <button class="btn btn-sm btn-secondary" onclick="openRouterSheet()" data-i18n="changeBtn">Change</button>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div style="font-weight:600;font-size:13.5px;" data-i18n="autoFbLbl">Auto Free/Light Fallback</div>
+            <div class="card-sub" data-i18n="autoFbSub">Switch to ya-lite-free when constrained</div>
+          </div>
+          <label class="switch"><input type="checkbox" checked onchange="setFlag('autoFallback', this.checked)"><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div style="font-weight:600;font-size:13.5px;" data-i18n="simQuotaLbl">Simulate Quota = 0</div>
+            <div class="card-sub" data-i18n="simQuotaSub">Trigger instant fallback banner</div>
+          </div>
+          <label class="switch"><input type="checkbox" onchange="setFlag('quotaConstrained', this.checked)"><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div style="font-weight:600;font-size:13.5px;" data-i18n="simOfflineLbl">Simulate Offline Mode</div>
+            <div class="card-sub" data-i18n="simOfflineSub">Queue chat • Hard-block approvals & redeem</div>
+          </div>
+          <label class="switch"><input type="checkbox" onchange="setFlag('offline', this.checked)"><span class="slider"></span></label>
+        </div>
+      </div>
+      <div class="card" style="display:flex;gap:8px;">
+        <button class="btn btn-secondary btn-sm" style="flex:1;" onclick="showToast(state.lang==='bn'?'অডিট JSON প্রস্তুত':'Audit JSON ready')" data-i18n="exportBtn">Export Audit</button>
+        <button class="btn btn-danger btn-sm" style="flex:1;" onclick="signOut()" data-i18n="signOutBtn">Sign Out</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Chat Composer -->
+  <form class="composer" id="composerForm" onsubmit="sendChat(event)">
+    <input class="composer-input" id="chatInput" placeholder="Ask Ya Rate AI..." aria-label="Message">
+    <button type="submit" class="send-btn" id="sendBtn" aria-label="Send message">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    </button>
+  </form>
+
+  <!-- Bottom 5-Tab Navigation -->
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <button class="nav-btn active" data-tab="chat" onclick="switchTab('chat')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span data-i18n="navChat">Chat</span>
+    </button>
+    <button class="nav-btn" data-tab="tasks" onclick="switchTab('tasks')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span data-i18n="navTasks">Tasks</span>
+      <span class="nav-dot" id="taskDot">0</span>
+    </button>
+    <button class="nav-btn" data-tab="wallet" onclick="switchTab('wallet')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+      <span data-i18n="navWallet">Wallet</span>
+    </button>
+    <button class="nav-btn" data-tab="connectors" onclick="switchTab('connectors')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+      <span data-i18n="navConn">Apps</span>
+    </button>
+    <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span data-i18n="navSettings">Settings</span>
+    </button>
+  </nav>
+
+  <!-- S05: APPROVAL BOTTOM SHEET (all states) -->
+  <div class="sheet-bg" id="approvalSheet" role="dialog" aria-modal="true" aria-labelledby="aprTitle">
+    <div class="sheet">
+      <div class="handle"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <h3 id="aprTitle" style="margin:0;font-size:17px;">Approval Required</h3>
+        <span class="badge badge-red" id="aprRisk">HIGH</span>
+      </div>
+      <p id="aprDesc" class="card-sub" style="margin:6px 0;"></p>
+      <div class="banner banner-amber" id="aprOfflineWarn" style="border-radius:var(--radius-sm);margin:6px 0;">
+        <span data-i18n="aprOffline">Offline: approval hard-blocked until reconnected.</span>
+      </div>
+      <div class="payload-box" id="aprPayload"></div>
+      <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:14px;" data-i18n="aprNote">
+        🔒 One-time approval only. No silent "Allow Always" for external actions.
+      </div>
+      <div style="display:flex;gap:10px;" id="aprActions">
+        <button class="btn btn-danger" style="flex:1;" id="aprRejectBtn" onclick="decideApproval('rejected')" data-i18n="rejectBtn">Reject</button>
+        <button class="btn btn-primary" style="flex:1.4;" id="aprApproveBtn" onclick="decideApproval('approved')" data-i18n="approveBtn">Approve Once</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- S09: MODEL ROUTER SHEET -->
+  <div class="sheet-bg" id="routerSheet" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <div class="handle"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 style="margin:0;font-size:17px;" data-i18n="routerSheetTitle">Model Router</h3>
+        <button class="btn btn-sm btn-secondary" onclick="closeSheet('routerSheet')">✕</button>
+      </div>
+      <div id="routerOptions"></div>
+      <button class="btn btn-primary btn-block" onclick="closeSheet('routerSheet')" data-i18n="doneBtn">Done</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+</div>
+
+<script>
+const I18N = {
+  en: {
+    authSub: "Free-first proactive agent with gpt-6.3-astra routing, bilingual UI, and one-time approval sheets.",
+    continueEmail: "Continue with Email", continueOauth: "Continue with Google / Apple",
+    authFoot: "Zero silent \"Allow Always\" • Opted out of model training by default",
+    offlineMsg: "Offline: chat drafts queued • Approvals & Redeem paused",
+    routerBtn: "Router", chipEmail: "✉ Draft Email", chipCal: "📅 Calendar", chipShop: "🛒 Shopping", chipFile: "📄 File Edit",
+    tasksTitle: "Task Queue", tasksSub: "Every external action pauses until you approve once.",
+    fPending: "Pending", fActive: "Active", fDone: "Done", fFailed: "Failed",
+    walletTitle: "Dual-Ledger Wallet", walletSub: "Billion-scale display credits & real compute credits never mix.",
+    promoLabel: "Promo / Display Ledger (BigInt Safe)", promoNote: "Non-cash campaign & milestone credits",
+    computeLabel: "Real Compute Credits", computeNote: "Metered gpt-6.3-astra calls • ya-lite-free costs 0",
+    redeemTitle: "Redeem Code", redeemSub: "Atomic validation • 5 attempts/60s rate limit • Anti-abuse lock",
+    redeemBtn: "Redeem", historyTitle: "Ledger History",
+    connTitle: "Connectors", connSub: "Least-privilege scopes only. Zero silent \"Allow Always\".",
+    routerTitle: "Model Router & Simulators", activeModelLbl: "Active Model", changeBtn: "Change",
+    autoFbLbl: "Auto Free/Light Fallback", autoFbSub: "Switch to ya-lite-free when constrained",
+    simQuotaLbl: "Simulate Quota = 0", simQuotaSub: "Trigger instant fallback banner",
+    simOfflineLbl: "Simulate Offline Mode", simOfflineSub: "Queue chat • Hard-block approvals & redeem",
+    exportBtn: "Export Audit", signOutBtn: "Sign Out",
+    navChat: "Chat", navTasks: "Tasks", navWallet: "Wallet", navConn: "Apps", navSettings: "Settings",
+    aprOffline: "Offline: approval hard-blocked until reconnected.",
+    aprNote: "🔒 One-time approval only. No silent \"Allow Always\" for external actions.",
+    rejectBtn: "Reject", approveBtn: "Approve Once", routerSheetTitle: "Model Router", doneBtn: "Done",
+    reviewBtn: "Review & Approve", askPh: "Ask Ya Rate AI..."
+  },
+  bn: {
+    authSub: "ফ্রি-ফার্স্ট প্রোঅ্যাক্টিভ এজেন্ট: gpt-6.3-astra রাউটিং, বাংলা/ইংরেজি UI ও একবারের অনুমোদন।",
+    continueEmail: "ইমেইল দিয়ে চালিয়ে যান", continueOauth: "Google / Apple দিয়ে প্রবেশ করুন",
+    authFoot: "কোনো নীরব \"Allow Always\" নেই • ডিফল্টভাবে মডেল ট্রেনিং বন্ধ",
+    offlineMsg: "অফলাইন: চ্যাট ড্রাফট কিউড • অনুমোদন ও রিডিম স্থগিত",
+    routerBtn: "রাউটার", chipEmail: "✉ ইমেইল", chipCal: "📅 ক্যালেন্ডার", chipShop: "🛒 শপিং", chipFile: "📄 ফাইল এডিট",
+    tasksTitle: "টাস্ক কিউ", tasksSub: "প্রতিটি বাহ্যিক কাজ আপনার অনুমোদনের জন্য অপেক্ষা করে।",
+    fPending: "অপেক্ষমাণ", fActive: "চলমান", fDone: "সম্পন্ন", fFailed: "ব্যর্থ",
+    walletTitle: "ডুয়াল-লেজার ওয়ালেট", walletSub: "বিলিয়ন-স্কেল প্রোমো ও আসল কম্পিউট ক্রেডিট সম্পূর্ণ আলাদা।",
+    promoLabel: "প্রোমো / ডিসপ্লে লেজার (BigInt নিরাপদ)", promoNote: "নন-ক্যাশ ক্যাম্পেইন ও রিওয়ার্ড ক্রেডিট",
+    computeLabel: "আসল কম্পিউট ক্রেডিট", computeNote: "gpt-6.3-astra কল • ya-lite-free সম্পূর্ণ ফ্রি",
+    redeemTitle: "রিডিম কোড", redeemSub: "অ্যাটমিক যাচাই • মিনিটে ৫ বার রেট লিমিট • অ্যান্টি-অ্যাবিউজ",
+    redeemBtn: "রিডিম", historyTitle: "লেজার ইতিহাস",
+    connTitle: "কানেক্টর", connSub: "সর্বনিম্ন প্রয়োজনীয় অনুমতি। কোনো নীরব \"Allow Always\" নেই।",
+    routerTitle: "মডেল রাউটার ও সিমুলেটর", activeModelLbl: "সক্রিয় মডেল", changeBtn: "পরিবর্তন",
+    autoFbLbl: "অটো ফ্রি/লাইট ফলব্যাক", autoFbSub: "সমস্যা হলে ya-lite-free চালু হবে",
+    simQuotaLbl: "কোটা = ০ সিমুলেশন", simQuotaSub: "ফলব্যাক ব্যানার পরীক্ষা করুন",
+    simOfflineLbl: "অফলাইন মোড সিমুলেশন", simOfflineSub: "চ্যাট কিউ • অনুমোদন ও রিডিম ব্লক",
+    exportBtn: "অডিট ডাউনলোড", signOutBtn: "সাইন আউট",
+    navChat: "চ্যাট", navTasks: "টাস্ক", navWallet: "ওয়ালেট", navConn: "অ্যাপস", navSettings: "সেটিংস",
+    aprOffline: "অফলাইন: নেটওয়ার্ক না আসা পর্যন্ত অনুমোদন ব্লকড।",
+    aprNote: "🔒 শুধুমাত্র একবারের অনুমোদন। কোনো নীরব \"Allow Always\" নেই।",
+    rejectBtn: "বাতিল", approveBtn: "একবার অনুমোদন দিন", routerSheetTitle: "মডেল রাউটার", doneBtn: "সম্পন্ন",
+    reviewBtn: "পর্যালোচনা ও অনুমোদন", askPh: "Ya Rate AI-কে জিজ্ঞেস করুন..."
+  }
+};
+
+const state = {
+  lang: 'en', tab: 'chat', taskFilter: 'pending',
+  selectedModel: 'gpt-6.3-astra', autoFallback: true, quotaConstrained: false, offline: false,
+  streamingTimer: null, activeApprovalId: null,
+  promo: BigInt('12500000000'), compute: BigInt('420'),
+  redeemed: new Set(), attempts: [],
+  messages: [
+    { role: 'agent', model: 'gpt-6.3-astra', approvalId: 't-1',
+      en: 'Welcome back. I drafted your Q4 follow-up email and paused before sending. Tap below to inspect the exact payload.',
+      bn: 'স্বাগতম। আমি আপনার Q4 ফলো-আপ ইমেইল ড্রাফট করেছি এবং পাঠানোর আগে অপেক্ষা করছি। অনুমোদন দিতে নিচে ট্যাপ করুন।' }
+  ],
+  tasks: [
+    { id: 't-1', type: 'email', status: 'pending', risk: 'HIGH', progress: 85,
+      en: 'Send Q4 invoice email to DhakaTech', bn: 'DhakaTech-কে Q4 ইনভয়েস ইমেইল পাঠানো',
+      payload: 'TO: finance@dhakatech.example\nSUBJECT: Invoice #2026-418\nBODY: Kindly confirm settlement for BDT 84,500.' },
+    { id: 't-2', type: 'calendar', status: 'active', risk: 'MEDIUM', progress: 50,
+      en: 'Watch Gazipur commute & shift standup', bn: 'গাজীপুর ট্রাফিক ও মিটিং মনিটর' },
+    { id: 't-3', type: 'shopping', status: 'done', risk: 'HIGH', progress: 100,
+      en: '65W GaN charger price check saved', bn: '৬৫W চার্জার দাম তুলনা সংরক্ষিত' },
+    { id: 't-4', type: 'file', status: 'failed', risk: 'MEDIUM', progress: 40,
+      en: 'Cloud sync retry needed: Q1_Budget.xlsx', bn: 'ক্লাউড সিঙ্ক ব্যর্থ: Q1_Budget.xlsx' }
+  ],
+  ledger: [
+    { type: 'promo', delta: '+12,500,000,000', reason: 'Launch Promo', code: 'WELCOME26' },
+    { type: 'compute', delta: '+420', reason: 'Starter Compute', code: 'FREE-TIER' }
+  ],
+  connectors: [
+    { id: 'gmail', nameEn: 'Gmail', nameBn: 'জিমেইল', on: true, scope: 'approve_required' },
+    { id: 'cal', nameEn: 'Google Calendar', nameBn: 'গুগল ক্যালেন্ডার', on: true, scope: 'draft_only' },
+    { id: 'shop', nameEn: 'Shopping', nameBn: 'শপিং', on: false, scope: 'read_only' },
+    { id: 'files', nameEn: 'Cloud Files', nameBn: 'ক্লাউড ফাইলস', on: true, scope: 'approve_required' }
+  ]
+};
+
+const CODES = {
+  BANGLA1B: { ledger: 'promo', amt: BigInt('1000000000'), label: '+1,000,000,000 Promo Credits' },
+  YARATE5B: { ledger: 'promo', amt: BigInt('5000000000'), label: '+5,000,000,000 Promo Credits' },
+  ASTRA50: { ledger: 'compute', amt: BigInt('50'), label: '+50 Compute Credits' },
+  EXPIRED25: { expired: true },
+  BOTSPAM: { abuse: true }
+};
+
+function fmtBig(n) { return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function t(k) { return I18N[state.lang][k] || I18N.en[k] || k; }
+
+function routeModel() {
+  if (state.selectedModel === 'ya-lite-free') return { model: 'ya-lite-free', fb: null };
+  if ((state.quotaConstrained || state.offline) && state.autoFallback) {
+    return { model: 'ya-lite-free', fb: state.offline ? 'offline' : 'quota' };
+  }
+  return { model: state.selectedModel === 'auto-smart' ? 'gpt-6.3-astra' : state.selectedModel, fb: null };
+}
+
+function setLang(l) {
+  state.lang = l;
+  ['auth','hdr'].forEach(p => {
+    document.getElementById(p+'En').classList.toggle('active', l==='en');
+    document.getElementById(p+'Bn').classList.toggle('active', l==='bn');
+  });
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (I18N[l][k]) el.textContent = I18N[l][k];
+  });
+  document.getElementById('chatInput').placeholder = t('askPh');
+  render();
+}
+
+function completeAuth(mode) {
+  const email = document.getElementById('authEmail').value.trim();
+  const err = document.getElementById('authError');
+  if (mode === 'email' && !email.includes('@')) {
+    err.style.display = 'block';
+    err.textContent = state.lang==='bn' ? 'সঠিক ইমেইল লিখুন।' : 'Enter a valid email address.';
+    return;
+  }
+  err.style.display = 'none';
+  document.getElementById('profileEmail').textContent = email || 'oauth-user@yarate.app';
+  document.getElementById('authScreen').classList.add('hidden');
+  showToast(state.lang==='bn' ? 'সাইন ইন সম্পন্ন' : 'Signed in securely');
+}
+
+function signOut() {
+  document.getElementById('authScreen').classList.remove('hidden');
+}
+
+function switchTab(tab) {
+  state.tab = tab;
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + tab).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.getElementById('composerForm').style.display = tab === 'chat' ? 'flex' : 'none';
+  render();
+}
+
+function renderTop() {
+  const r = routeModel();
+  const pill = document.getElementById('modelPill');
+  document.getElementById('modelPillText').textContent = r.model;
+  pill.classList.toggle('amber', !!r.fb);
+  document.getElementById('offlineBanner').classList.toggle('show', state.offline);
+  const fb = document.getElementById('fallbackBanner');
+  if (r.fb && !state.offline) {
+    fb.classList.add('show');
+    document.getElementById('fallbackText').textContent = state.lang==='bn'
+      ? 'কোটা সীমিত: স্বয়ংক্রিয়ভাবে ya-lite-free চালু হয়েছে।'
+      : 'Quota constrained: auto-routed to ya-lite-free (0 credits).';
+  } else { fb.classList.remove('show'); }
+  document.getElementById('settingsModelDesc').textContent = r.fb ? `${state.selectedModel} → ${r.model}` : state.selectedModel;
+
+  const pc = state.tasks.filter(x => x.status === 'pending').length;
+  const dot = document.getElementById('taskDot');
+  dot.textContent = pc;
+  dot.classList.toggle('show', pc > 0);
+}
+
+function renderChat() {
+  const feed = document.getElementById('chatFeed');
+  feed.innerHTML = '';
+  state.messages.forEach(m => {
+    const el = document.createElement('div');
+    el.className = 'msg ' + (m.role==='user' ? 'msg-user' : 'msg-agent') + (m.queued ? ' msg-queued' : '');
+    const txt = document.createElement('span');
+    txt.textContent = state.lang==='bn' ? (m.bn || m.en) : (m.en || m.bn);
+    el.appendChild(txt);
+    if (m.streaming) {
+      const cur = document.createElement('span');
+      cur.className = 'stream-cursor';
+      el.appendChild(cur);
+    }
+    if (m.approvalId) {
+      const task = state.tasks.find(x => x.id === m.approvalId);
+      if (task && task.status === 'pending') {
+        const box = document.createElement('div');
+        box.className = 'inline-approval';
+        box.innerHTML = `<div style="font-size:12px;font-weight:700;color:var(--amber);margin-bottom:5px;">⚠ ${state.lang==='bn'?'অনুমোদন প্রয়োজন':'Approval Required'} (${task.type.toUpperCase()})</div>
+          <button class="btn btn-amber btn-sm btn-block" onclick="openApproval('${task.id}')">${t('reviewBtn')}</button>`;
+        el.appendChild(box);
+      }
+    }
+    const meta = document.createElement('div');
+    meta.className = 'msg-meta';
+    meta.textContent = m.role==='user' ? (m.queued ? 'Queued (Offline)' : 'You') : `${m.model}${m.fb ? ' • fallback' : ''}`;
+    el.appendChild(meta);
+    feed.appendChild(el);
+  });
+}
+
+function sendChat(e) {
+  e.preventDefault();
+  if (state.streamingTimer) {
+    clearInterval(state.streamingTimer);
+    state.streamingTimer = null;
+    document.getElementById('sendBtn').classList.remove('stop');
+    renderChat();
+    return;
+  }
+  const inp = document.getElementById('chatInput');
+  const text = inp.value.trim();
+  if (!text) return;
+  inp.value = '';
+  const r = routeModel();
+  state.messages.push({ role: 'user', en: text, bn: text, queued: state.offline });
+  if (state.offline) {
+    renderChat();
+    showToast('Queued in offline outbox');
+    return;
+  }
+  const full = r.fb
+    ? `[${r.model}] Auto-fallback active. Ready to draft a task for "${text}".`
+    : `[${r.model}] Got it. I can turn "${text}" into a scheduled task or approval-gated action.`;
+  const msg = { role: 'agent', model: r.model, fb: r.fb, en: '', bn: '', streaming: true };
+  state.messages.push(msg);
+  document.getElementById('sendBtn').classList.add('stop');
+  let i = 0;
+  state.streamingTimer = setInterval(() => {
+    i += 4;
+    msg.en = full.slice(0, i);
+    msg.bn = full.slice(0, i);
+    if (i >= full.length) {
+      clearInterval(state.streamingTimer);
+      state.streamingTimer = null;
+      msg.streaming = false;
+      document.getElementById('sendBtn').classList.remove('stop');
+      if (r.model === 'gpt-6.3-astra' && state.compute > 0n) {
+        state.compute -= 1n;
+        state.ledger.unshift({ type: 'compute', delta: '-1', reason: 'gpt-6.3-astra stream', code: 'CHAT' });
+      }
+      renderWallet();
+    }
+    renderChat();
+    document.getElementById('mainArea').scrollTop = 99999;
+  }, 45);
+}
+
+function draftExternalAction(type) {
+  const id = 't-' + Date.now();
+  const payloadMap = {
+    email: 'TO: nadia@studio.example\nSUBJECT: Follow-up\nBODY: Sharing Q1 summary.',
+    calendar: 'EVENT: Design Sync\nTIME: Tomorrow 16:00 BST (+06:00)',
+    shopping: 'ITEM: 65W GaN Charger\nTOTAL: BDT 2,950 (hold until approval)',
+    file: 'FILE: Q1_Budget.xlsx\nDIFF: C14 "$45" -> "$62"'
+  };
+  state.tasks.unshift({
+    id, type, status: 'pending', risk: type==='shopping'?'CRITICAL':'HIGH', progress: 85,
+    en: `Pending ${type} approval`, bn: `${type} অনুমোদন অপেক্ষমাণ`, payload: payloadMap[type]
+  });
+  const r = routeModel();
+  state.messages.push({
+    role: 'agent', model: r.model, fb: r.fb, approvalId: id,
+    en: `Prepared ${type} draft. Nothing executed yet — review and approve once.`,
+    bn: `${type} ড্রাফট প্রস্তুত। এখনো কিছু পাঠানো হয়নি — অনুমোদন দিন।`
+  });
+  render();
+  document.getElementById('mainArea').scrollTop = 99999;
+}
+
+function setTaskFilter(f) {
+  state.taskFilter = f;
+  ['pending','active','done','failed'].forEach(k => document.getElementById('tf-'+k).classList.toggle('active', k===f));
+  renderTasks();
+}
+
+function renderTasks() {
+  const box = document.getElementById('tasksContainer');
+  const items = state.tasks.filter(x => x.status === state.taskFilter);
+  if (!items.length) {
+    box.innerHTML = `<div class="empty-state">${state.lang==='bn'?'এই তালিকায় কোনো টাস্ক নেই।':'No tasks in this queue.'}</div>`;
+    return;
+  }
+  box.innerHTML = items.map(tk => {
+    const b = tk.status==='done'?'badge-green':tk.status==='failed'?'badge-red':tk.status==='pending'?'badge-amber':'badge-cyan';
+    return `<div class="card">
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">
+        <div style="font-weight:700;font-size:14px;">${state.lang==='bn'?tk.bn:tk.en}</div>
+        <span class="badge ${b}">${tk.type}</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" style="width:${tk.progress}%"></div></div>
+      ${tk.status==='pending'?`<button class="btn btn-amber btn-sm btn-block" onclick="openApproval('${tk.id}')">${t('reviewBtn')}</button>`:''}
+      ${tk.status==='failed'?`<button class="btn btn-secondary btn-sm btn-block" onclick="retryTask('${tk.id}')">Retry</button>`:''}
+    </div>`;
+  }).join('');
+}
+
+function retryTask(id) {
+  const tk = state.tasks.find(x => x.id === id);
+  if (tk) { tk.status = 'active'; tk.progress = 70; }
+  render();
+  showToast('Task retried');
+}
+
+function openApproval(id) {
+  const tk = state.tasks.find(x => x.id === id);
+  if (!tk) return;
+  state.activeApprovalId = id;
+  document.getElementById('aprRisk').textContent = tk.risk;
+  document.getElementById('aprDesc').textContent = state.lang==='bn'?tk.bn:tk.en;
+  document.getElementById('aprPayload').textContent = tk.payload || 'External action awaiting explicit consent.';
+  document.getElementById('aprOfflineWarn').classList.toggle('show', state.offline);
+  document.getElementById('aprApproveBtn').disabled = state.offline;
+  document.getElementById('approvalSheet').classList.add('open');
+}
+
+function decideApproval(dec) {
+  if (dec === 'approved' && state.offline) return;
+  const tk = state.tasks.find(x => x.id === state.activeApprovalId);
+  if (tk) {
+    tk.status = dec==='approved' ? 'done' : 'active';
+    tk.progress = dec==='approved' ? 100 : 0;
+  }
+  closeSheet('approvalSheet');
+  render();
+  showToast(dec==='approved' ? 'Approved once & logged' : 'Action rejected safely');
+}
+
+function useCode(c) { document.getElementById('redeemInput').value = c; }
+
+function submitRedeem() {
+  const msg = document.getElementById('redeemMsg');
+  msg.style.display = 'block';
+  const show = (txt, ok, warn) => {
+    msg.textContent = txt;
+    msg.style.background = ok ? 'var(--success-bg)' : warn ? 'var(--amber-bg)' : 'var(--danger-bg)';
+    msg.style.color = ok ? 'var(--success)' : warn ? 'var(--amber)' : 'var(--danger)';
+  };
+  if (state.offline) return show('Offline: redeem requires live server atomic check.', false, true);
+  const now = Date.now();
+  state.attempts = state.attempts.filter(ts => now - ts < 60000);
+  if (state.attempts.length >= 5) return show('429 Rate limited: max 5 attempts per 60s.', false, false);
+  state.attempts.push(now);
+  const code = document.getElementById('redeemInput').value.trim().toUpperCase();
+  const def = CODES[code];
+  if (!def) return show('Invalid code. No ledger change.', false, false);
+  if (def.abuse) return show('403 Anti-abuse block: flagged velocity/device.', false, false);
+  if (def.expired) return show('Code expired.', false, true);
+  if (state.redeemed.has(code)) return show('Duplicate blocked (idempotency lock).', false, true);
+  state.redeemed.add(code);
+  if (def.ledger === 'promo') state.promo += def.amt; else state.compute += def.amt;
+  state.ledger.unshift({ type: def.ledger, delta: '+' + fmtBig(def.amt), reason: 'Redeemed', code });
+  document.getElementById('redeemInput').value = '';
+  renderWallet();
+  show('Credited: ' + def.label, true, false);
+}
+
+function renderWallet() {
+  document.getElementById('promoVal').textContent = fmtBig(state.promo);
+  document.getElementById('computeVal').textContent = fmtBig(state.compute);
+  document.getElementById('ledgerList').innerHTML = state.ledger.slice(0, 8).map(r => `
+    <div class="ledger-row">
+      <div><strong>${r.reason}</strong><div style="font-size:11px;color:var(--text-muted);">${r.type==='promo'?'Promo':'Compute'} • ${r.code}</div></div>
+      <div style="font-family:var(--font-mono);font-weight:700;color:${r.delta.startsWith('+')?'var(--success)':'var(--danger)'}">${r.delta}</div>
+    </div>`).join('');
+}
+
+function renderConnectors() {
+  document.getElementById('connectorsList').innerHTML = state.connectors.map(c => `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div><strong>${state.lang==='bn'?c.nameBn:c.nameEn}</strong><div><span class="badge ${c.on?'badge-green':'badge-amber'}">${c.on?'Connected':'Paused'}</span></div></div>
+        <label class="switch"><input type="checkbox" ${c.on?'checked':''} onchange="toggleConn('${c.id}', this.checked)"><span class="slider"></span></label>
+      </div>
+      <select class="input-field" style="margin-top:10px;min-height:40px;font-size:13px;" ${!c.on?'disabled':''} onchange="showToast('Scope saved: '+this.value)">
+        <option value="read_only" ${c.scope==='read_only'?'selected':''}>Read Only (Lowest Privilege)</option>
+        <option value="draft_only" ${c.scope==='draft_only'?'selected':''}>Draft Only</option>
+        <option value="approve_required" ${c.scope==='approve_required'?'selected':''}>Require One-Time Approval</option>
+      </select>
+    </div>`).join('');
+}
+function toggleConn(id, on) { const c = state.connectors.find(x => x.id===id); if (c) c.on = on; renderConnectors(); }
+
+function openRouterSheet() {
+  const opts = [
+    { id: 'gpt-6.3-astra', t: 'gpt-6.3-astra', d: 'Primary frontier model (uses Compute Credits)' },
+    { id: 'ya-lite-free', t: 'ya-lite-free', d: 'Fast light/free fallback (0 Compute Credits)' },
+    { id: 'auto-smart', t: 'Auto Smart Router', d: 'Prefers gpt-6.3-astra; auto-falls back when constrained' }
+  ];
+  document.getElementById('routerOptions').innerHTML = opts.map(o => `
+    <div class="model-opt ${state.selectedModel===o.id?'active':''}" onclick="selectModel('${o.id}')">
+      <div style="font-weight:700;">${o.t}</div><div class="card-sub">${o.d}</div>
+    </div>`).join('');
+  document.getElementById('routerSheet').classList.add('open');
+}
+function selectModel(m) { state.selectedModel = m; openRouterSheet(); renderTop(); }
+function setFlag(k, v) { state[k] = v; renderTop(); }
+function closeSheet(id) { document.getElementById(id).classList.remove('open'); }
+function hideError() { document.getElementById('globalErrorBanner').classList.remove('show'); }
+
+let tt;
+function showToast(m) {
+  const el = document.getElementById('toast');
+  el.textContent = m; el.classList.add('show');
+  clearTimeout(tt); tt = setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+function render() { renderTop(); renderChat(); renderTasks(); renderWallet(); renderConnectors(); }
+render();
+</script>
+</body>
+</html>

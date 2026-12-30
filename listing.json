@@ -1,0 +1,16 @@
+{
+  "avoid": ["Meta Muse", "Muse AI", "MuseWork", "Muse Spark", "Meta Platforms", "Muse"],
+  "app_store": {
+    "name": "Ya Rate AI: Agent",
+    "subtitle": "Bilingual Tasks & Approvals",
+    "promotional_text": "Manage daily emails, schedules, and tasks in Bengali or English with one-time approval sheets, smart routing, and transparent promo vs compute credits.",
+    "keywords": "bengali,bangla,assistant,planner,wallet,promo,credits,connector,scheduler,privacy,router,offline",
+    "description": "Ya Rate AI is a mobile-first proactive assistant built for bilingual Bengali and English users. Plan your day, organize emails and calendar invites, compare shopping options, and keep complete control with mandatory one-time approval sheets before every external action.\n\nKEY FEATURES:\n- Instant Bengali and English UI across Chat, Tasks, Wallet, Connectors, and Settings.\n- Smart Model Router with selectable gpt-6.3-astra mode and automatic light fallback (ya-lite-free) when quota or mobile network is constrained.\n- Dual-Ledger Wallet with crystal-clear separation: billion-scale Promo/Display Credits are non-cash campaign/milestone credits, strictly separated from real metered Compute Credits.\n- Atomic Redeem Code validation with idempotency lock, rate limiting, and anti-abuse protection.\n- Least-privilege app connectors with Read Only, Draft Only, and Require Approval scopes — zero silent Allow Always for external sends, bookings, purchases, or file edits.\n- Offline-resilient shell: chat drafts queue safely while approvals and redemptions require a live connection.\n\nPRIVACY & DATA SAFETY:\n- Opted out of model training by default.\n- Data collected: email (account sign-in), hashed device identifier (anti-abuse/rate-limiting), user-initiated prompts, and optional push tokens.\n- No data sold to third-party advertisers. Full one-tap account deletion inside Settings.",
+    "whats_new": "Initial cross-platform launch for iOS, Android, and Web PWA."
+  },
+  "google_play": {
+    "title": "Ya Rate AI: Task Agent",
+    "short_description": "Bilingual Bengali/English AI tasks with approval sheets and smart routing.",
+    "full_description": "Ya Rate AI is a mobile-first proactive assistant built for bilingual Bengali and English users. Manage daily tasks, draft emails, organize your calendar, and compare shopping options while keeping full control through mandatory one-time approval sheets.\n\nHIGHLIGHTS:\n- Instant Bengali and English interface across all 5 tabs.\n- Model Router supporting gpt-6.3-astra plus automatic light fallback (ya-lite-free) on quota or network constraints.\n- Dual-Ledger Wallet: billion-scale Promo/Display Credits are non-cash display/campaign credits and are strictly separated from real metered Compute Credits.\n- Atomic promo code redemption with rate limiting and anti-abuse safeguards.\n- Granular app connectors with Read Only, Draft Only, and Require Approval controls.\n\nDATA SAFETY DISCLOSURE:\n- Encrypted in transit (TLS) and at rest.\n- Account email & hashed device ID used strictly for authentication, push delivery, and anti-abuse protection.\n- Opted out of AI model training by default. Zero ads. Complete in-app account deletion available."
+  }
+}

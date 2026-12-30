@@ -1,0 +1,18 @@
+feature,area,priority,original,clone,notes
+Splash screen & bilingual BN/EN auth onboarding,splash-auth,must,yes,yes,S01 cold launch + OAuth/email spec + locale picker
+Proactive Home Feed digest cards,home-feed,must,yes,yes,S02 upcoming reminders + suggested actions + fallback alerts
+Agent Chat with proactive goal drafting,agent-chat,must,yes,yes,S03 streaming/queued states + quick action chips
+Task Queue with status filters & audit trail,task-queue,must,yes,yes,S04 Pending/Active/Completed/Failed + progress bars
+Approval Sheet for email calendar shopping file edits,approval-sheet,must,yes,yes,S05 mandatory one-time approval; zero silent Allow Always
+Dual-ledger Wallet (BigInt Promo Display + real Compute),redeem-wallet,must,no,yes,S06 strictly separated ledgers
+Atomic Redeem Code validation rate-limit & anti-abuse,redeem-wallet,must,no,yes,S06 FOR UPDATE lock + 5/min 429 + device/IP hash check
+Model Router (gpt-6.3-astra + auto free/light fallback),agent-chat,must,no,yes,S09 failover on quota or network constraint
+Granular Connectors (read/draft/approve scopes),connectors,must,yes,yes,S07 Gmail Calendar Shopping Files WhatsApp
+Settings privacy opt-out audit export & account deletion,settings,must,yes,yes,S08 GDPR/App Store deletion flow
+Deep links & universal links (yarate:// scheme),platform,should,yes,partial,Scheme & route handlers mapped; native AASA/assetlinks pending deploy
+Offline shell caching & approval hard-block when offline,platform,should,no,yes,Service Worker + local outbox spec; Approval/Redeem require online
+Background task monitoring & push approval reminders,task-queue,should,yes,partial,Push contract & BGTask spec defined; native push certs needed
+Bengali/English instant UI switcher,localization,must,no,yes,Instant switch across S01-S09
+Voice mode live video avatar,agent-chat,could,yes,skip,Requires licensed realtime avatar infra
+Dedicated cloud Linux VM per user,platform,could,yes,skip,Proprietary cloud VM infrastructure out of scope
+Biometric gate on Approval Sheet & Wallet Redeem,approval-sheet,could,no,no,Optional FaceID/TouchID enhancement for native build
